@@ -14,6 +14,25 @@ Two pitches from Yoshinobu Yamamoto in St. Louis on June 7, 2025 passed **1.4 in
 - Search the **Pitch library** for a pitcher, team or pitch. The URL keeps the selected pair. **Details** shows each pitch's game, inning, at-bat, result, spin, release and plate coordinates.
 - **Blind test** hides the labels and shows one of the two pitches up to the reference plane. Make five calls, then inspect a matchup or try another five. It is a perception game. The choices are curated and the playback is slowed by default.
 
+## [Video to 3D](https://porspective.github.io/pitch-illusion/#video)
+
+Choose a local clip or drag it onto the page. A stable center-field shot of a bright baseball works best. The browser must be able to decode the file. H.264 MP4 is a good starting point.
+
+1. The first five seconds are scanned automatically. For a later pitch, scrub to just before release and choose **Scan next 5s**. A scan replaces the current marks.
+2. Check the cyan dots against the ball. The orange ring identifies the current marked sample. Zoom in, step with the arrow buttons and tap the ball to add or replace a point. If the suggestion follows something else, clear it and mark at least three distinct samples across the flight.
+3. Choose **Create 3D replay**. Compare the orbiting stadium view with the original frames, tap the thumbnail for a wider view and adjust the camera orientation, throwing hand and finish. Choose **Edit track** to revise points.
+4. **Save animation** captures the current stadium camera as a short silent slow-motion video. Download it before closing the export window. Format and encoding support depend on the browser.
+
+The clip is decoded on the device. The app does not upload the file, include it in the exported animation or store a copy between sessions. Switching to the lab or blind test releases the current clip.
+
+### How the estimate works
+
+The detector samples at 30 Hz with a maximum image dimension of 960 pixels. It looks for small, locally bright objects that change between neighboring samples. Candidate paths can bridge two missed samples. Scoring favors smooth motion, coverage and contrast. The detector rejects fast scene changes and discounts movement shared by nearby highlights. A partial track, a moving logo, camera motion, occlusion and unusual angles can still produce a wrong or missing suggestion. Always check the source.
+
+The fit uses the two endpoint positions and a least-squares quadratic displacement from the chord through all intermediate marks. The source view shows this image-space fit. For the 3D estimate the visible segment is stretched over the final 48.6 feet with uniform depth progress, a 5.8-foot starting height and a starting offset of 1.7 feet on the selected side. The default finish is the center of the plate at 30 inches. Offsets use the catcher’s perspective. The assumed front/back scale is 30 feet across the longer image dimension. Side view uses apparent horizontal travel for scale and omits lateral curve. Curvature is bounded to keep extreme fits on screen. The clip clock follows the sampled segment and includes any slow motion in the input. Partial tracks can distort the result. A single uncalibrated view cannot establish exact depth, speed or spin. These replays are separate from the Statcast comparisons.
+
+Run `npm test` to check detection on a generated trajectory with a missing sample, a stationary distractor, empty scenes, model fitting and endpoint calibration. For an optional browser check, `node scripts/test-video.cjs /path/to/fixtures` uses two local center-field clips named `7.mp4` and `12.mp4` with a visible pitch in the first five seconds, plus a two-second blank `blank.mp4`. The test writes screenshots and a replay into the fixture directory. Keep it outside the repository. No broadcast footage is distributed.
+
 ## What the numbers mean
 
 The inputs are [Baseball Savant Statcast pitch records](https://baseballsavant.mlb.com/csv-docs) from June 1–8, October 17 and 27, and November 1, 2025. Each comparison uses different pitch types from one pitcher in one game. They often came from different at-bats. These overlay replays reconstruct two separate events. The same pitches never needed to be thrown consecutively.

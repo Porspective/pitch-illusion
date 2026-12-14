@@ -342,6 +342,10 @@ export function createScene(canvas, overlay, onOrbit) {
       labels = [];
     zone.visible = showZone;
     markers.forEach(({ holder, sprite, ball, shadow }, i) => {
+      if (!points[i]) {
+        holder.visible = shadow.visible = false;
+        return;
+      }
       const f = model.paths[i],
         p = points[i],
         col = mystery ? "#fff9df" : colors[i],

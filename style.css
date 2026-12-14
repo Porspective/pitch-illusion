@@ -1208,3 +1208,303 @@ td:last-child {
     transition: none !important;
   }
 }
+
+#videoMode[aria-pressed="false"] i,
+#editTrack,
+#timecode,
+#download,
+#jump {
+  color: var(--cyan);
+}
+#newVideo,
+.studioBody button:not(#dropZone),
+#record,
+#download,
+#footage select {
+  border: 1px solid #374659;
+  border-radius: 8px;
+  min-height: 39px;
+  padding: 0 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#newVideo:hover,
+.studioBody button:hover {
+  border-color: var(--cyan);
+}
+#footage {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#reference,
+#film {
+  display: block;
+  max-width: 100%;
+  margin: auto;
+  border-radius: 9px;
+  background: #04080e;
+}
+#reference {
+  max-height: 265px;
+  margin: 0 auto;
+  width: auto;
+}
+#footage .actions,
+#clock,
+#timecode {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+#timecode {
+  color: var(--cyan);
+}
+#footage .actions {
+  margin-top: -5px;
+}
+.settings {
+  display: grid;
+  grid-template-columns: 1.42fr 1fr;
+  gap: 16px;
+}
+.settings + .settings {
+  grid-template-columns: 1fr 1fr;
+}
+.settings label {
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 0;
+}
+.settings output {
+  float: right;
+  color: white;
+}
+#footage select {
+  display: block;
+  width: 100%;
+  background: #0a111a;
+  color: white;
+  padding: 0 6px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.settings input,
+#frame {
+  display: block;
+  width: 100%;
+  margin: 8px 0 0;
+  accent-color: var(--cyan);
+}
+#footage p,
+.studioBody p,
+#message {
+  font-size: 14px;
+  color: #b8c7d9;
+  line-height: 1.5;
+  margin: 0;
+}
+#record {
+  width: 100%;
+  margin-top: auto;
+  min-height: 44px;
+}
+#studio:has(#review:not([hidden])) {
+  width: min(840px, 96vw);
+}
+#studio {
+  max-height: 95dvh;
+}
+.studioBody {
+  padding: 20px 24px;
+}
+#dismiss {
+  width: 32px;
+  height: 32px;
+}
+#dropZone {
+  width: 100%;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 180px;
+  border: 1px dashed #4194a3;
+  border-radius: 12px;
+  background: #0e222e;
+  color: var(--cyan);
+}
+#dropZone strong {
+  font-size: 19px;
+}
+#dropZone span {
+  font-size: 14px;
+  color: #c3d3e1;
+}
+#dropZone svg {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 10px;
+}
+#dropZone:is(:hover, .over) {
+  background: #133744;
+}
+#studio p,
+#saving p {
+  margin: 15px 0;
+}
+#film {
+  max-height: 47dvh;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.transport,
+.tools,
+#commit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.transport {
+  flex-wrap: nowrap;
+}
+#clock {
+  min-width: 55px;
+  text-align: right;
+  color: white;
+}
+.strip {
+  flex: 1;
+}
+#keys {
+  display: block;
+  width: 100%;
+}
+#frame {
+  margin: 1px 0 0;
+}
+#jump {
+  margin-left: auto;
+}
+#message:not(:empty) {
+  margin-top: 12px;
+}
+#commit {
+  justify-content: space-between;
+}
+#working {
+  margin-top: 14px;
+}
+progress {
+  width: 100%;
+  accent-color: var(--cyan);
+  margin-bottom: 8px;
+}
+#studio button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#studio .primary {
+  min-height: 44px;
+}
+#download {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+@media (max-width: 900px) {
+  nav {
+    gap: 17px;
+  }
+}
+@media (max-width: 625px) {
+  .top {
+    height: 99px;
+    align-items: flex-start;
+    padding-top: 10px;
+  }
+  nav {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 45px;
+    justify-content: space-around;
+    gap: 5px;
+  }
+  nav button i {
+    display: inline-flex;
+  }
+  nav button {
+    gap: 5px;
+  }
+  #guide {
+    margin-top: -4px;
+  }
+  .studioBody,
+  #studio .modalHead {
+    padding: 13px;
+  }
+  .tools,
+  #commit,
+  .transport {
+    gap: 6px;
+  }
+  .studioBody button:not(#dropZone) {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+  #jump {
+    margin-left: 0;
+  }
+  #message:not(:empty) {
+    font-size: 13px;
+  }
+  #film {
+    max-height: 43dvh;
+  }
+  #newVideo {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  nav button i {
+    display: none;
+  }
+}
+#refZoom {
+  position: relative;
+  align-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 9px;
+}
+#refZoom span {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  background: #070d19cf;
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+#magnify[aria-pressed="true"] {
+  color: var(--cyan);
+}
+@media (max-width: 625px) {
+  .tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  #jump {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 370px) {
+  .studioBody .tools button:not(#dropZone) {
+    padding: 0 3px;
+    font-size: 12px;
+  }
+}

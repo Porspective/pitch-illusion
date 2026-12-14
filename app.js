@@ -1,3 +1,4 @@
+import { createStudio } from "./video.js";
 import data from "./data/pairs.js";
 import {
   pair,
@@ -13,6 +14,8 @@ import { createScene } from "./scene.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const icons = {
+  video: "M3 15v5h18v-5M12 15V3m-6 6 6-6 6 6",
+  save: "M3 15v5h18v-5M12 3v12m-6-6 6 6 6-6",
   cube: "M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10",
   target:
     "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0m-5 0h.01",
@@ -86,6 +89,7 @@ function camera(n, apply = true) {
   }
 }
 function annotate(labels) {
+  if (labels.length < 2) return dom.tags.forEach((el) => (el.hidden = true));
   const w = dom.field.clientWidth,
     h = dom.field.clientHeight;
   const apart = Math.hypot(
@@ -119,6 +123,10 @@ function annotate(labels) {
   });
 }
 function showPair() {
+  if (m?.video) {
+    studio.leave();
+    videoLayout(false);
+  }
   const [a, b] = data[idx];
   m = pair([a, b]);
   scene?.load(m);
@@ -243,6 +251,11 @@ function paint() {
   scene?.draw(s);
   dom.slider.value = Math.round(s.u * 10000);
   dom.rail.style.setProperty("--pct", s.u * 100 + "%");
+  if (m.video) {
+    $("#lens").classList.remove("show");
+    dom.slider.setAttribute("aria-valuetext", studio.sync(s.u));
+    return;
+  }
   const d = m.gap(s.u, s.mode),
     v =
       s.mode === "time"
@@ -336,6 +349,8 @@ $("#guide").onclick = () =>
   popup(
     "How it works",
     `<h3>Two pitches, one tunnel</h3><p>Press play. Both baseballs move along paths reconstructed from separate pitches by the same pitcher in one game. Watch how close they get before they break apart.</p>
+<h3>Turn a video into a replay</h3><p>Choose Video to 3D. Check the cyan dots against the ball. Use the arrows to step through 1/30-second samples, then tap the ball to add or fix a point. Mark at least three different times across the flight. Scan next 5s starts at the current time and replaces the suggested track.</p>
+<p>The replay fits a curve to the dots and stretches the visible segment over the last 48.6 feet. The starting height is set to 5.8 feet. Set the camera angle, throwing hand and final location to match your video. A single view leaves depth, speed and spin unknown. The source frames stay in this tab. Save animation records the 3D camera only, where supported.</p>
 <h3>Stop at the tunnel</h3><p>Tap Tunnel to compare the paths 23.8 feet before the front of home plate. A magnified view shows the centers on a one-inch grid when they are within five inches. Each circle spans 2.9 inches. The tunnel is a <a target="_blank" href="https://www.baseballprospectus.com/news/article/31030/prospectus-feature-introducing-pitch-tunnels/">historical reference distance</a>. A batter’s decision time varies.</p>
 <h3>Distance or time?</h3><p>By distance lines up the balls at the same depth, starting 50 feet from the back of the plate. Both advance evenly over the longer of the two transit times. The chart measures their horizontal and vertical separation. By time starts both clocks at that plane and measures their full 3D distance. The first ball waits at the plate. The ms in Pitch data show the full estimated release-to-plate times.</p>
 <h3>Explore the flight</h3><p>Drag to orbit. Pinch or scroll to zoom. Use the eye controls to isolate one pitch. The grid uses the first pitch’s recorded zone. The batter camera is an approximate right-handed viewpoint. Space toggles playback and the arrow keys step through the flight.</p>
@@ -453,7 +468,7 @@ dom.play.onclick = play;
 dom.slider.oninput = () => seek(+dom.slider.value / 10000);
 $("#start").onclick = () => seek(0);
 $("#finish").onclick = () => seek(1);
-$("#tunnel").onclick = () => seek(check());
+$("#tunnel").onclick = () => seek(m.video ? 0.5 : check());
 $("#graph").onpointerdown = (e) => {
   const b = e.currentTarget.getBoundingClientRect();
   e.currentTarget.setPointerCapture(e.pointerId);
@@ -487,7 +502,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) setPlay(false);
 });
 addEventListener("keydown", (e) => {
-  if (dom.dialog.open || e.altKey || e.metaKey || e.ctrlKey) return;
+  if ($("dialog[open]") || e.altKey || e.metaKey || e.ctrlKey) return;
   if (e.key === "Escape" && document.body.classList.contains("expanded"))
     return expand();
   if (e.target.matches("input,select,button") && e.key === " ") return;
@@ -582,6 +597,49 @@ function answer(i) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) seek(1);
   else play();
 }
+const source = $("footer span"),
+  credit = source.innerHTML;
+function videoLayout(on) {
+  $("#footage").hidden = $("#newVideo").hidden = !on;
+  pressed($("#videoMode"), on);
+  source.innerHTML = on ? "Local video · Estimated flight" : credit;
+}
+const studio = createStudio({
+  pause: () => setPlay(false),
+  seek,
+  progress: () => s.u,
+  open(model, fresh) {
+    setPlay(false);
+    if (game) idx = game.prior;
+    game = null;
+    s.mystery = false;
+    s.visible = [true, false];
+    s.mode = "depth";
+    m = model;
+    videoLayout(true);
+    $("#stats").hidden =
+      $(".browse").hidden =
+      $("#scores").hidden =
+      $("#test").hidden =
+        true;
+    pressed($("#lab"), false);
+    pressed($("#quiz"), false);
+    $("#meta").innerHTML = "<b>Local video</b><i></i>Estimated 3D";
+    $("#player").textContent = "My pitch";
+    $("#start").textContent = "First";
+    $("#tunnel").textContent = "Midpoint";
+    $("#finish").textContent = "Last";
+    dom.rail.style.setProperty("--check", "50%");
+    scene.load(m);
+    if (!fresh) return paint();
+    s.showPaths = true;
+    pressed($("#trails"), true);
+    camera(0);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    seek(reduced ? 1 : 0);
+    if (!reduced) play();
+  },
+});
 try {
   scene = createScene($("#world"), annotate, () => camera(-1, false));
   $("#loading").hidden = true;
@@ -593,3 +651,5 @@ try {
     "Cannot create a drawing surface. Try reloading the page in a recent browser.";
 }
 select(idx);
+
+if (hash.has("video")) $("#videoMode").click();

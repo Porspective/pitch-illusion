@@ -7,12 +7,24 @@
     <title>Pitch Illusion · 3D baseball pitch lab</title>
     <meta
       name="description"
-      content="See how close two real pitches can look before they split. Explore 36 Statcast matchups in 3D or try to read the pitch yourself."
+      content="See how close two real pitches can look before they split. Explore 36 Statcast matchups or turn your own pitch video into a 3D replay."
     />
-    <meta property="og:title" content="Pitch Illusion · 3D baseball pitch lab" />
-    <meta property="og:description" content="1.4 inches apart at the tunnel. 30.5 inches at the plate. Replay two real pitches or try the blind test." />
-    <meta property="og:image" content="https://porspective.github.io/pitch-illusion/social.jpg" />
-    <meta property="og:url" content="https://porspective.github.io/pitch-illusion/" />
+    <meta
+      property="og:title"
+      content="Pitch Illusion · 3D baseball pitch lab"
+    />
+    <meta
+      property="og:description"
+      content="1.4 inches apart at the tunnel. 30.5 inches at the plate. Replay two real pitches or try the blind test."
+    />
+    <meta
+      property="og:image"
+      content="https://porspective.github.io/pitch-illusion/social.jpg"
+    />
+    <meta
+      property="og:url"
+      content="https://porspective.github.io/pitch-illusion/"
+    />
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
@@ -28,6 +40,9 @@
             <i data-i="cube"></i>Pitch lab</button
           ><button id="quiz" aria-pressed="false">
             <i data-i="target"></i>Blind test
+          </button>
+          <button id="videoMode" aria-pressed="false">
+            <i data-i="video"></i>Video to 3D
           </button>
         </nav>
         <button id="guide" aria-label="How it works">
@@ -57,6 +72,7 @@
             </button>
           </div>
         </div>
+        <button id="newVideo" hidden><i data-i="video"></i>New clip</button>
         <div id="scores" hidden></div>
       </div>
       <section id="labView">
@@ -64,7 +80,7 @@
           <div id="field">
             <canvas
               id="world"
-              aria-label="Interactive 3D reconstruction of two baseball pitches. Drag to orbit or use the camera buttons."
+              aria-label="Interactive 3D baseball replay. Drag to orbit or use the camera buttons."
             ></canvas>
             <div class="shade"></div>
             <div class="camera switch" aria-label="Camera views">
@@ -167,6 +183,60 @@
           </div>
         </div>
         <aside>
+          <div id="footage" hidden>
+            <div class="heading">
+              <h2>Source video</h2>
+              <button id="editTrack">
+                Edit track<i data-i="diagonal"></i>
+              </button>
+            </div>
+            <button
+              id="refZoom"
+              aria-label="Zoom source video"
+              aria-pressed="true"
+            >
+              <canvas
+                id="reference"
+                aria-label="Source frames and ball trace, synced to replay"
+              ></canvas
+              ><span>Full frame</span>
+            </button>
+            <div class="actions">
+              <span id="nMarks"></span><output id="timecode"></output>
+            </div>
+            <div class="settings">
+              <label
+                >Camera<select id="angle">
+                  <option value="field">Behind pitcher</option>
+                  <option value="plate">Behind catcher</option>
+                  <option value="side">Side view</option>
+                </select></label
+              >
+              <label
+                >Throws<select id="hand">
+                  <option value="-1">Right</option>
+                  <option value="1">Left</option>
+                </select></label
+              >
+            </div>
+            <div class="settings">
+              <label
+                >Plate offset <output id="offsetVal"></output
+                ><input type="range" id="offset" min="-24" max="24" value="0"
+              /></label>
+              <label
+                >Height <output id="heightVal"></output
+                ><input type="range" id="height" min="4" max="60" value="30"
+              /></label>
+            </div>
+            <p>
+              The trace sets the curve. Depth and plate location are estimates.
+              Adjust the finish from the catcher’s view.
+            </p>
+            <button class="primary" id="record">
+              <i data-i="save"></i>Save animation
+            </button>
+          </div>
           <div id="stats">
             <div class="heading">
               <h2>Pitch data</h2>
@@ -221,6 +291,84 @@
         <button id="close" aria-label="Close"><i data-i="x"></i></button>
       </div>
       <div id="content"></div>
+    </dialog>
+    <dialog id="studio">
+      <div class="modalHead">
+        <h2 id="studioTitle">Video to 3D</h2>
+        <button id="dismiss" aria-label="Close video editor">
+          <i data-i="x"></i>
+        </button>
+      </div>
+      <input type="file" id="file" accept="video/*" hidden />
+      <div class="studioBody">
+        <div id="importer">
+          <button id="dropZone">
+            <i data-i="video"></i><strong>Choose a pitch video</strong
+            ><span>or drop it here</span>
+          </button>
+          <p>
+            Use a steady shot with the ball visible from release to the plate. A
+            center-field angle works best.
+          </p>
+          <p>
+            We’ll scan the first five seconds. You can move to another pitch or
+            mark the ball yourself. Your video stays on this device.
+          </p>
+        </div>
+        <div id="review" hidden>
+          <canvas
+            id="film"
+            aria-label="Tap the ball to mark its position in the current frame"
+          ></canvas>
+          <div class="transport">
+            <button id="backFrame" aria-label="Previous sample">
+              <i data-i="left"></i>
+            </button>
+            <div class="strip">
+              <canvas id="keys" width="960" height="8"></canvas
+              ><input
+                type="range"
+                id="frame"
+                aria-label="Video position"
+                min="0"
+                step="1"
+                value="0"
+              />
+            </div>
+            <button id="nextFrame" aria-label="Next sample">
+              <i data-i="right"></i></button
+            ><output id="clock"></output>
+          </div>
+          <div class="tools">
+            <button id="scan">Scan next 5s</button
+            ><button id="removeMark">Remove point</button
+            ><button id="clearMarks">Clear</button>
+            <button id="magnify" aria-pressed="false">Zoom in</button
+            ><button id="jump">First point</button>
+          </div>
+        </div>
+        <div id="working" hidden>
+          <progress id="progress" max="1" value="0"></progress>
+        </div>
+        <div id="message" role="status"></div>
+        <div id="commit" hidden>
+          <button id="replace">Change clip</button
+          ><button class="primary" id="build">
+            Create 3D replay<i data-i="right"></i>
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="saving">
+      <div class="studioBody">
+        <h2>Creating animation</h2>
+        <p id="exportNote">Keep this tab open. Only the 3D view is recorded.</p>
+        <progress id="exportBar" max="1" value="0"></progress>
+        <div class="actions">
+          <button id="stopExport">Cancel</button
+          ><a id="download" hidden>Download replay</a>
+        </div>
+      </div>
     </dialog>
     <noscript>Enable JavaScript to explore pitch trajectories.</noscript>
   </body>

@@ -39,3 +39,54 @@ console.log(
   worst.toFixed(4),
   "inches.",
 );
+
+import { candidates, follow, reconstruct } from "../track.js";
+// A bright ball against a static background with a stationary distractor.
+const w = 640,
+  h = 360;
+const centers = Array.from({ length: 14 }, (_, i) => ({
+  x: 260 + i * 8,
+  y: 145 + 0.28 * (i - 5) ** 2,
+  frame: i,
+}));
+const film = centers.map((p) => {
+  const pixels = new Uint8Array(w * h).fill(48);
+  for (let y = 120; y < 180; y++)
+    for (let x = 200; x < 400; x++)
+      if (
+        Math.hypot(p.x - x, p.y - y) < 3.7 ||
+        Math.hypot(230 - x, 150 - y) < 4
+      )
+        pixels[y * w + x] = 232;
+  return pixels;
+});
+const frames = film.map((image, i) =>
+  i === 0 || i === film.length - 1 || i === 7
+    ? []
+    : candidates(film[i - 1], image, film[i + 1], w, h, i),
+);
+const track = follow(frames, w, h);
+assert(track?.points.length >= 10);
+for (const p of track.points) {
+  const expected = centers[p.frame];
+  assert(Math.hypot(p.x - expected.x, p.y - expected.y) < 1.6);
+}
+assert.equal(follow([[], [], []], w, h), null);
+assert.equal(candidates(film[0], film[0], film[0], w, h, 1).length, 0);
+assert.equal(reconstruct(centers.slice(0, 2), w, h), null);
+assert.equal(reconstruct([centers[0], centers[0], centers[1]], w, h), null);
+const estimate = reconstruct(centers, w, h, { x: 0.35, z: 2, hand: 1 });
+assert.equal(estimate.duration, 13 / 30);
+assert.equal(estimate.points(0)[0].x, 1.7);
+assert.deepEqual(estimate.points(1)[0], {
+  x: 0.35,
+  y: PLATE,
+  z: 2,
+  sec: 13 / 30,
+});
+for (const p of centers)
+  assert(Math.abs(estimate.image(p.frame / 13).y - p.y) < 0.01);
+assert(estimate.points(0.5)[0].z > (2 + 5.8) / 2);
+console.log(
+  "Video detection, occlusion, rejection, fitting and calibration passed.",
+);
