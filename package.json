@@ -1,0 +1,9 @@
+{
+  "name": "pitch-illusion",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/check.js",
+    "preview": "python3 -m http.server 8412 --bind 127.0.0.1"
+  }
+}

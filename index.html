@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#090d14" />
+    <title>Pitch Illusion · 3D baseball pitch lab</title>
+    <meta
+      name="description"
+      content="See how close two real pitches can look before they split. Explore 36 Statcast matchups in 3D or try to read the pitch yourself."
+    />
+    <meta property="og:title" content="Pitch Illusion · 3D baseball pitch lab" />
+    <meta property="og:description" content="1.4 inches apart at the tunnel. 30.5 inches at the plate. Replay two real pitches or try the blind test." />
+    <meta property="og:image" content="https://porspective.github.io/pitch-illusion/social.jpg" />
+    <meta property="og:url" content="https://porspective.github.io/pitch-illusion/" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="./"
+          ><img src="icon.svg" alt="" />PITCH<span>ILLUSION</span></a
+        >
+        <nav>
+          <button id="lab" aria-pressed="true">
+            <i data-i="cube"></i>Pitch lab</button
+          ><button id="quiz" aria-pressed="false">
+            <i data-i="target"></i>Blind test
+          </button>
+        </nav>
+        <button id="guide" aria-label="How it works">
+          <i data-i="help"></i><span>How it works</span>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="match">
+        <div>
+          <div class="meta" id="meta"></div>
+          <h1 id="player">Pitch Illusion</h1>
+        </div>
+        <div class="browse">
+          <button id="library" aria-label="Pitch library">
+            <i data-i="list"></i><span>Pitch library</span>
+          </button>
+          <div class="step">
+            <button
+              id="prev"
+              title="Previous matchup"
+              aria-label="Previous matchup"
+            >
+              <i data-i="left"></i></button
+            ><button id="next" title="Next matchup" aria-label="Next matchup">
+              <i data-i="right"></i>
+            </button>
+          </div>
+        </div>
+        <div id="scores" hidden></div>
+      </div>
+      <section id="labView">
+        <div class="screen" id="screen">
+          <div id="field">
+            <canvas
+              id="world"
+              aria-label="Interactive 3D reconstruction of two baseball pitches. Drag to orbit or use the camera buttons."
+            ></canvas>
+            <div class="shade"></div>
+            <div class="camera switch" aria-label="Camera views">
+              <button aria-pressed="true"><i data-i="cube"></i>3D</button
+              ><button>Batter</button><button>Side</button><button>Top</button>
+            </div>
+            <div class="expand">
+              <button id="reset" title="Reset camera" aria-label="Reset camera">
+                <i data-i="reset"></i></button
+              ><button id="expand" aria-label="Expand view" title="Expand view">
+                <i data-i="expand"></i>
+              </button>
+            </div>
+            <div id="annotations" aria-hidden="true">
+              <span class="tag a"></span><span class="tag b"></span>
+            </div>
+            <div id="lens" aria-hidden="true">
+              <div><span>Ball spacing</span><b></b></div>
+              <svg viewBox="-5 -4 10 8">
+                <defs>
+                  <pattern
+                    id="inch"
+                    x="0"
+                    y="0"
+                    width="1"
+                    height="1"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d="M0 1V0H1"
+                      fill="none"
+                      stroke="#92b7d2"
+                      stroke-opacity=".42"
+                      stroke-width=".045"
+                    />
+                  </pattern>
+                </defs>
+                <rect x="-5" y="-4" width="10" height="8" fill="url(#inch)" />
+                <g class="a">
+                  <circle r="1.45" />
+                  <circle r=".09" />
+                </g>
+                <g class="b">
+                  <circle r="1.45" />
+                  <circle r=".09" />
+                </g>
+              </svg>
+              <small>1 square = 1 inch</small>
+            </div>
+            <div class="hud">
+              <span id="tip"><i data-i="orbit"></i>Drag to rotate</span>
+              <div>
+                <button
+                  id="zone"
+                  aria-pressed="true"
+                  title="Toggle strike zone"
+                >
+                  <i data-i="zone"></i>Zone</button
+                ><button
+                  id="trails"
+                  aria-pressed="true"
+                  title="Toggle pitch trails"
+                >
+                  <i data-i="path"></i>Trails
+                </button>
+              </div>
+            </div>
+            <div id="loading" role="status">Building the ballpark…</div>
+          </div>
+          <div class="controls">
+            <button
+              id="play"
+              title="Play or pause (space)"
+              aria-label="Play"
+            ></button>
+            <div class="rail">
+              <div class="ticks"></div>
+              <div class="track"></div>
+              <input
+                id="slider"
+                type="range"
+                min="0"
+                max="10000"
+                value="10000"
+                aria-label="Pitch progress"
+              />
+              <button id="start">50 ft</button
+              ><button id="tunnel">Tunnel</button
+              ><button id="finish">Plate</button>
+            </div>
+            <label class="speed"
+              ><select id="speed" aria-label="Playback speed">
+                <option value=".05">0.05×</option>
+                <option value=".1" selected>0.1×</option>
+                <option value=".25">0.25×</option>
+                <option value=".5">0.5×</option>
+                <option value="1">1×</option></select
+              ><i data-i="down"></i
+            ></label>
+          </div>
+        </div>
+        <aside>
+          <div id="stats">
+            <div class="heading">
+              <h2>Pitch data</h2>
+              <button id="details">Details<i data-i="diagonal"></i></button>
+            </div>
+            <div id="pitches"></div>
+            <div class="gapHead">
+              <h2>Separation</h2>
+              <button id="sync" title="Change comparison mode">
+                <span>By distance</span><i data-i="down"></i>
+              </button>
+            </div>
+            <div class="gap">
+              <strong id="gap">—</strong><em>in</em
+              ><span id="where">at the plate</span>
+            </div>
+            <div id="graph">
+              <svg
+                viewBox="0 0 300 78"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              ></svg>
+            </div>
+            <div id="compare"></div>
+          </div>
+          <div id="test" hidden aria-live="polite"></div>
+        </aside>
+      </section>
+      <footer>
+        <span
+          >Pitch data from
+          <a
+            href="https://baseballsavant.mlb.com/csv-docs"
+            target="_blank"
+            rel="noopener"
+            >MLB Statcast</a
+          >
+          · 3D reconstruction</span
+        ><span
+          >Built by Porter Robertson <b>/</b>
+          <a
+            href="https://github.com/Porspective/pitch-illusion"
+            target="_blank"
+            rel="noopener"
+            >Source code <i data-i="diagonal"></i></a
+        ></span>
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="modalHead">
+        <h2></h2>
+        <button id="close" aria-label="Close"><i data-i="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <noscript>Enable JavaScript to explore pitch trajectories.</noscript>
+  </body>
+</html>
